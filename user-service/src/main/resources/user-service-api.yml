@@ -1,0 +1,222 @@
+openapi: 3.0.3
+info:
+  title: User Service v1
+  description: API for managing users in the social network.
+  version: 1.0.0
+paths:
+  /users:
+    post:
+      operationId: createUser
+      summary: Create a new user
+      tags:
+        - User
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateUserCommand'
+      responses:
+        '201':
+          description: User created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiUser'
+              example:
+                id: 1
+                name: John Doe
+                email: john.doe@example.com
+                friends: []
+        '400':
+          description: Bad Request (e.g., invalid input)
+
+  /users/{userId}/validate:
+    get:
+      operationId: validateUserById
+      summary: Validate if a user exists by ID
+      tags:
+        - User
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: User exists
+        '404':
+          description: User not found
+  /users/{userId}:
+    get:
+      operationId: getUserById
+      summary: Get user by id
+      tags:
+        - User
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: User details retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiUser'
+              example:
+                id: 1
+                name: John Doe
+                email: john.doe@example.com
+                friends: [2, 3]
+        '404':
+          description: User not found
+
+  /users/{userId}/friends:
+    post:
+      operationId: addUserUserIdFriends
+      summary: Add a friend to the user
+      tags:
+        - User
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddFriendCommand'
+            example:
+              friendId: 2
+      responses:
+        '200':
+          description: Friend added successfully
+        '400':
+          description: Bad Request (e.g., invalid friend ID)
+        '404':
+          description: User or Friend not found
+
+    delete:
+      operationId: deleteUserUserIdFriends
+      summary: Remove a friend from the user
+      tags:
+        - User
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RemoveFriendCommand'
+            example:
+              friendId: 2
+      responses:
+        '200':
+          description: Friend removed successfully
+        '400':
+          description: Bad Request (e.g., invalid friend ID)
+        '404':
+          description: User or Friend not found
+
+components:
+  schemas:
+    CreateUserCommand:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+      required:
+        - name
+        - email
+      example:
+        name: John Doe
+        email: john.doe@example.com
+    UserCreatedEvent:
+      type: object
+      properties:
+        userId:
+          type: integer
+        name:
+          type: string
+      required:
+        - userId
+        - name
+
+    FriendAddedEvent:
+      type: object
+      properties:
+        userId:
+          type: integer
+        friendId:
+          type: integer
+      required:
+        - userId
+        - friendId
+
+    FriendRemovedEvent:
+      type: object
+      properties:
+        userId:
+          type: integer
+        friendId:
+          type: integer
+      required:
+        - userId
+        - friendId
+
+    AddFriendCommand:
+      type: object
+      properties:
+        friendId:
+          type: integer
+      required:
+        - friendId
+      example:
+        friendId: 2
+
+    RemoveFriendCommand:
+      type: object
+      properties:
+        friendId:
+          type: integer
+      required:
+        - friendId
+      example:
+        friendId: 2
+
+    ApiUser:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        friends:
+          type: array
+          items:
+            type: integer
+      required:
+        - id
+        - name
+        - email
+      example:
+        id: 1
+        name: John Doe
+        email: john.doe@example.com
+        friends: [2, 3]

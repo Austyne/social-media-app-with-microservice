@@ -1,0 +1,58 @@
+User Service API:
+
+    POST /api/user
+        Request Body: { "name": "John Doe", "email": "john.doe@example.com" }
+        Response: 201 Created
+
+    POST /api/user/{id}/friend
+        Request Body: { "friendId": 2 }
+        Response: 200 OK
+
+    DELETE /api/user/{id}/friend
+        Request Body: { "friendId": 2 }
+        Response: 200 OK
+
+    GET /api/user
+        Response [{ "name": "John Doe", "email": "john.doe@example.com" }]
+
+Post Service API:
+
+    POST /api/post
+        Request Body: { "body": "Hello world!", "taggedUserIds": [2], "userId": 1 }
+        Response: 201 Created
+
+    DELETE /api/post/{postId}
+        Response: 200 OK
+
+    POST /api/post/{postId}/like
+        Request Body: { "userId": 1 }
+        Response: 200 OK
+
+    DELETE /api/post/{postId}/like
+        Request Body: { "userId": 1 }
+        Response: 200 OK
+
+    POST /api/post/{postId}/comment
+        Request Body: { "userId": 1, "content": "Great post!" }
+        Response: 201 Created
+
+    DELETE /api/post/{postId}/comment/{commentId}
+        Request Body: { "userId": 1 }
+        Response: 200 OK
+
+Feed Service API:
+
+    GET /api/feed/{userId}
+        Response: [{ "id": 1, "body": "Hello world!", "userId": 1 }]
+
+    GET /api/feed/search
+        Request Body: { "userId": 1, "keyword": "hello", "friendId": null, "taggedUserId": null }
+        Response: [{ "id": 1, "body": "Hello world!", "userId": 1 }]
+
+Notification Service API:
+
+Sends notification to users
+
+API Gateway Configuration:
+
+The API Gateway proxies all requests to the appropriate services:

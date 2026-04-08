@@ -1,0 +1,73 @@
+openapi: 3.0.3
+info:
+  title: Notification Service v1
+  description: |-
+    API for Notification Service
+  termsOfService: http://swagger.io/terms/
+  version: 1.0.11
+externalDocs:
+  description: Find out more about Swagger
+  url: http://swagger.io
+paths: {}
+components:
+  schemas:
+    SendEmailCommand:
+      type: object
+      properties:
+        recipient:
+          type: string
+        message:
+          type: string
+    
+    PostCreatedEvent:
+      type: object
+      properties:
+        postId:
+          type: integer
+        userId:
+          type: integer
+        body:
+          type: string
+        taggedUserIds:
+          type: array
+          items:
+            type: integer
+      required:
+        - postId
+        - userId
+        - body
+        - taggedUserIds
+    
+    LikeAddedEvent:
+      type: object
+      properties:
+        postId:
+          type: integer
+        userId:
+          type: integer
+        postAuthorId:
+          type: integer
+      required:
+        - postId
+        - userId
+        - postAuthorId
+    
+    CommentAddedEvent:
+      type: object
+      properties:
+        commentId:
+          type: integer
+        postId:
+          type: integer
+        userId:
+          type: integer
+        postAuthorId:
+          type: integer
+        content:
+          type: string
+      required:
+        - commentId
+        - postId
+        - userId
+        - postAuthorId
+        - content

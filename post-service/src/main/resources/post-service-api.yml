@@ -1,0 +1,281 @@
+openapi: 3.0.3
+info:
+  title: Post Service API
+  description: API for managing posts in the social network.
+  version: 1.0.0
+paths:
+  /posts:
+    post:
+      operationId: createPost
+      summary: Create a new post
+      tags:
+        - Post
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePostCommand'
+            example:
+              body: "This is a post about cats"
+              taggedUserIds: [2, 3]
+      responses:
+        '201':
+          description: Post created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiPost'
+              example:
+                id: 1
+                body: "This is a post about cats"
+                taggedUserIds: [2, 3]
+        '400':
+          description: Invalid request (e.g., non-existing tagged user)
+    get:
+      operationId: getAllPosts
+      summary: Get all posts
+      tags:
+        - Post
+      responses:
+        '200':
+          description: List of posts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ApiPost'
+              example:
+                - id: 1
+                  body: "This is a post about cats"
+                  taggedUserIds: [2, 3]
+                - id: 2
+                  body: "Another interesting post"
+                  taggedUserIds: [1]
+  /posts/{postId}:
+    delete:
+      summary: Delete a post
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Post deleted successfully
+        '404':
+          description: Post not found
+  /posts/{postId}/comments:
+    post:
+      summary: Add a comment to a post
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                userId:
+                  type: integer
+                content:
+                  type: string
+      responses:
+        '201':
+          description: Comment added successfully
+  /comments/{commentId}:
+    delete:
+      summary: Remove a comment
+      parameters:
+        - name: commentId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: userId
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Comment removed successfully
+  /posts/{postId}/likes:
+    post:
+      summary: Like a post
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                userId:
+                  type: integer
+      responses:
+        '200':
+          description: Post liked successfully
+    delete:
+      summary: Unlike a post
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: userId
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Post unliked successfully
+components:
+  schemas:
+    CreatePostCommand:
+      type: object
+      properties:
+        body:
+          type: string
+        taggedUserIds:
+          type: array
+          items:
+            type: integer
+        userId:
+          type: integer
+      required:
+        - body
+        - taggedUserIds
+        - userId
+      example:
+        body: "This is a post about cats"
+        taggedUserIds: [2, 3]
+
+    ApiPost:
+      type: object
+      properties:
+        id:
+          type: integer
+        body:
+          type: string
+        taggedUserIds:
+          type: array
+          items:
+            type: integer
+      required:
+        - id
+        - body
+        - taggedUserIds
+      example:
+        id: 1
+        body: "This is a post about cats"
+        taggedUserIds: [2, 3]
+
+    PostCreatedEvent:
+      type: object
+      properties:
+        postId:
+          type: integer
+        userId:
+          type: integer
+        body:
+          type: string
+        taggedUserIds:
+          type: array
+          items:
+            type: integer
+      required:
+        - postId
+        - userId
+        - body
+        - taggedUserIds
+
+    PostDeletedEvent:
+      type: object
+      properties:
+        postId:
+          type: integer
+        userId:
+          type: integer
+      required:
+        - postId
+        - userId
+
+    LikeAddedEvent:
+      type: object
+      properties:
+        postId:
+          type: integer
+        userId:
+          type: integer
+        postAuthorId:
+          type: integer
+      required:
+        - postId
+        - userId
+        - postAuthorId
+
+    LikeRemovedEvent:
+      type: object
+      properties:
+        postId:
+          type: integer
+        userId:
+          type: integer
+        postAuthorId:
+          type: integer
+      required:
+        - postId
+        - userId
+        - postAuthorId
+
+    CommentAddedEvent:
+      type: object
+      properties:
+        commentId:
+          type: integer
+        postId:
+          type: integer
+        userId:
+          type: integer
+        postAuthorId:
+          type: integer
+        content:
+          type: string
+      required:
+        - commentId
+        - postId
+        - userId
+        - postAuthorId
+        - content
+
+    CommentRemovedEvent:
+      type: object
+      properties:
+        commentId:
+          type: integer
+        postId:
+          type: integer
+        userId:
+          type: integer
+        postAuthorId:
+          type: integer
+      required:
+        - commentId
+        - postId
+        - userId
+        - postAuthorId

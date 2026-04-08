@@ -1,0 +1,233 @@
+openapi: 3.0.3
+info:
+  title: Feed Service API
+  description: API for retrieving personalized feeds in the social network.
+  version: 1.0.0
+paths:
+  /users/{userId}/feed:
+    get:
+      operationId: getUserFeed
+      summary: Get personalized feed for a user
+      tags:
+        - Feed
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: The ID of the user requesting their feed
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Search term to filter posts by body text
+        - name: friendId
+          in: query
+          required: false
+          schema:
+            type: integer
+          description: Filter posts by a specific friend's posts
+        - name: taggedUserId
+          in: query
+          required: false
+          schema:
+            type: integer
+          description: Filter posts where this user is tagged
+      responses:
+        '200':
+          description: User feed retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FeedEntryDto'
+              example:
+                - id: 1
+                  postId: 101
+                  postAuthorId: 5
+                  postAuthorName: "John Doe"
+                  postBody: "This is a post about cats"
+                  createdAt: "2026-01-04T10:30:00"
+                  taggedUserIds: [2, 3]
+                  taggedUserNames:
+                    "2": "Alice Smith"
+                    "3": "Bob Johnson"
+                  likeCount: 10
+                  commentCount: 3
+        '404':
+          description: User not found
+
+components:
+  schemas:
+    FeedEntryDto:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Internal feed entry ID
+        postId:
+          type: integer
+          description: Original post ID
+        postAuthorId:
+          type: integer
+          description: User ID of the post author
+        postAuthorName:
+          type: string
+          description: Name of the post author (denormalized)
+        postBody:
+          type: string
+          description: Content of the post
+        createdAt:
+          type: string
+          format: date-time
+          description: When the post was created
+        taggedUserIds:
+          type: array
+          items:
+            type: integer
+          description: List of user IDs tagged in the post
+        taggedUserNames:
+          type: object
+          additionalProperties:
+            type: string
+          description: Map of user IDs to names for tagged users (denormalized)
+        likeCount:
+          type: integer
+          description: Number of likes on this post
+        commentCount:
+          type: integer
+          description: Number of comments on this post
+      required:
+        - id
+        - postId
+        - postAuthorId
+        - postAuthorName
+        - postBody
+        - createdAt
+        - taggedUserIds
+        - likeCount
+        - commentCount
+
+    # Event schemas for RabbitMQ message handling
+    UserCreatedEvent:
+      type: object
+      properties:
+        userId:
+          type: integer
+        name:
+          type: string
+      required:
+        - userId
+        - name
+
+    FriendAddedEvent:
+      type: object
+      properties:
+        userId:
+          type: integer
+        friendId:
+          type: integer
+      required:
+        - userId
+        - friendId
+
+    FriendRemovedEvent:
+      type: object
+      properties:
+        userId:
+          type: integer
+        friendId:
+          type: integer
+      required:
+        - userId
+        - friendId
+
+    PostCreatedEvent:
+      type: object
+      properties:
+        postId:
+          type: integer
+        userId:
+          type: integer
+        body:
+          type: string
+        taggedUserIds:
+          type: array
+          items:
+            type: integer
+      required:
+        - postId
+        - userId
+        - body
+        - taggedUserIds
+
+    PostDeletedEvent:
+      type: object
+      properties:
+        postId:
+          type: integer
+        userId:
+          type: integer
+      required:
+        - postId
+        - userId
+
+    LikeAddedEvent:
+      type: object
+      properties:
+        postId:
+          type: integer
+        userId:
+          type: integer
+        postAuthorId:
+          type: integer
+      required:
+        - postId
+        - userId
+        - postAuthorId
+
+    LikeRemovedEvent:
+      type: object
+      properties:
+        postId:
+          type: integer
+        userId:
+          type: integer
+      required:
+        - postId
+        - userId
+
+    CommentAddedEvent:
+      type: object
+      properties:
+        commentId:
+          type: integer
+        postId:
+          type: integer
+        userId:
+          type: integer
+        postAuthorId:
+          type: integer
+        content:
+          type: string
+      required:
+        - commentId
+        - postId
+        - userId
+        - postAuthorId
+        - content
+
+    CommentRemovedEvent:
+      type: object
+      properties:
+        commentId:
+          type: integer
+        postId:
+          type: integer
+      required:
+        - commentId
+        - postId

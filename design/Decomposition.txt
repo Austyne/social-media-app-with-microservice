@@ -1,0 +1,7 @@
+Service	                Responsibilities
+User Service	        Manages user accounts, friendships, and validation of user IDs.
+Post Service	        Handles creation, deletion, and modification of posts, including likes and comments.
+Feed Service	        Aggregates data from multiple sources (user, post, etc.) to provide the user’s personalized feed.
+Notification Service	Sends notifications to users for events such as being tagged, receiving likes, or comments.
+API Gateway	            Provides a single entry point for clients, forwarding requests to the appropriate microservice.
+Service Registry	    Enables service discovery using Netflix Eureka, allowing microservices to register and locate each other dynamically.

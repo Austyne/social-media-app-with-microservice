@@ -1,0 +1,46 @@
+1. High-Level Domain Model and System Operations
+Domain Model:
+
+    User:
+        id: Unique identifier
+        name: String
+        email: String
+        friends: List of User IDs
+
+    Post:
+        id: Unique identifier
+        body: String (post content)
+        userId: ID of the user who created the post
+        taggedUserIds: List of tagged user IDs
+        likes:like count
+        comments: comment count
+
+    Comment:
+        id: Unique identifier
+        postId: Associated Post ID
+        userId: User who made the comment
+        content: String (comment text)
+
+    Notification:
+        userId: Target user
+        message: String (notification content)
+
+System Operations:
+
+    User Operations:
+        Add a user
+        Add friends
+        Validate user existence
+
+    Post Operations:
+        Create a post
+        Delete a post
+        Like/unlike a post
+        Comment/remove a comment
+
+    Feed Operations:
+        Fetch the user's feed (includes personal posts, friends' posts, tagged posts)
+        Search feed (by keyword, tagged user, or friend)
+
+    Notification Operations:
+        Send notification (email or database entry)
